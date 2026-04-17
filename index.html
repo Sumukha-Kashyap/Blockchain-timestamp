@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blockchain Timestamp Service</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:        #080810;
+      --surface:   #10101e;
+      --surface2:  #16162a;
+      --border:    #22224a;
+      --border2:   #2e2e60;
+      --purple:    #8b6dff;
+      --purple2:   #6246ea;
+      --purple3:   #c4b0ff;
+      --green:     #22d97a;
+      --red:       #ff4d6a;
+      --amber:     #ffb547;
+      --text:      #dcd8ff;
+      --muted:     #6b6890;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 48px 20px 80px;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 80% 10%, rgba(139,109,255,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 30% at 10% 90%, rgba(98,70,234,0.08) 0%, transparent 70%);
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      margin-bottom: 56px;
+      position: relative;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: -20px; left: 50%;
+      transform: translateX(-50%);
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, transparent, var(--purple));
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .logo-icon {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--purple2), var(--purple));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 0 32px rgba(139,109,255,0.3);
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff 0%, var(--purple3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .pulse {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(34,217,122,0.4); }
+      50%       { opacity: 0.7; box-shadow: 0 0 0 5px rgba(34,217,122,0); }
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.3px;
+    }
+
+    .tab:hover { color: var(--text); }
+
+    .tab.active {
+      background: var(--surface2);
+      color: var(--purple3);
+      border: 1px solid var(--border2);
+      box-shadow: 0 2px 12px rgba(139,109,255,0.12);
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple2), transparent);
+      opacity: 0.5;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--purple3);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      background: rgba(139,109,255,0.15);
+      color: var(--purple3);
+      font-size: 0.65rem;
+      padding: 3px 9px;
+      border-radius: 20px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 700;
+      border: 1px solid rgba(139,109,255,0.2);
+    }
+
+    /* ── INPUTS ── */
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 0.9rem;
+      padding: 14px 16px;
+      outline: none;
+      transition: border 0.2s, box-shadow 0.2s;
+      font-family: 'Syne', sans-serif;
+    }
+
+    textarea {
+      height: 130px;
+      resize: vertical;
+    }
+
+    textarea:focus, input[type="text"]:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(139,109,255,0.12);
+    }
+
+    input[type="text"] { margin-top: 12px; }
+
+    /* ── FILE DROP ZONE ── */
+    .drop-zone {
+      width: 100%;
+      margin-top: 16px;
+      border: 1.5px dashed var(--border2);
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      background: rgba(139,109,255,0.03);
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--purple);
+      background: rgba(139,109,255,0.08);
+      box-shadow: 0 0 24px rgba(139,109,255,0.1);
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .drop-icon { font-size: 2rem; margin-bottom: 8px; }
+
+    .drop-text {
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    .drop-text strong { color: var(--purple3); }
+
+    .drop-text .types {
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: #454360;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .file-selected {
+      margin-top: 12px;
+      background: rgba(34,217,122,0.08);
+      border: 1px solid rgba(34,217,122,0.2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--green);
+      display: none;
+      font-family: 'Space Mono', monospace;
+      word-break: break-all;
+    }
+
+    .file-selected.show { display: flex; align-items: center; gap: 10px; }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider span {
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* ── BUTTON ── */
+    .btn {
+      margin-top: 20px;
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple2), var(--purple));
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(98,70,234,0.4);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 28px rgba(98,70,234,0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active { transform: translateY(0) scale(0.99); }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--muted);
+      margin-top: 0;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface2);
+      color: var(--purple3);
+      border-color: var(--purple);
+    }
+
+    /* ── HASH DISPLAY ── */
+    .hash-box {
+      margin-top: 16px;
+      background: rgba(139,109,255,0.06);
+      border: 1px solid rgba(139,109,255,0.2);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--purple3);
+      word-break: break-all;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .hash-box.show { display: block; }
+
+    /* ── RESULT ── */
+    .result {
+      margin-top: 16px;
+      border-radius: 12px;
+      padding: 16px;
+      display: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .result.show    { display: block; }
+    .result.success { border-color: rgba(34,217,122,0.3); }
+    .result.error   { border-color: rgba(255,77,106,0.3); }
+    .result.warning { border-color: rgba(255,181,71,0.3); }
+
+    .result .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--surface);
+    }
+
+    .result .row:last-child { border-bottom: none; }
+
+    .result .lbl {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .result .val {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      word-break: break-all;
+      text-align: right;
+      max-width: 68%;
+      color: var(--text);
+    }
+
+    .val.green  { color: var(--green); }
+    .val.red    { color: var(--red); }
+    .val.purple { color: var(--purple3); }
+    .val.amber  { color: var(--amber); }
+
+    /* ── CHAIN VIEWER ── */
+    #chainResult {
+      margin-top: 16px;
+      max-height: 360px;
+      overflow-y: auto;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: none;
+      color: var(--purple3);
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.7;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border2) transparent;
+    }
+
+    #chainResult.show { display: block; }
+    #chainResult::-webkit-scrollbar { width: 6px; }
+    #chainResult::-webkit-scrollbar-track { background: transparent; }
+    #chainResult::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+
+    /* ── CHAIN STATS ── */
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-pill {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-pill .num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--purple3);
+      font-family: 'Space Mono', monospace;
+    }
+
+    .stat-pill .lbl {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── LOADING ── */
+    .btn-loading {
+      pointer-events: none;
+      opacity: 0.8;
+    }
+
+    .btn-loading::after {
+      content: '';
+      position: absolute;
+      right: 18px; top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      color: #2e2e50;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    footer span { color: var(--border2); }
+
+    /* ── SECTION PANELS ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo-row">
+      <div class="logo-icon">⛓</div>
+      <h1>ChainStamp</h1>
+    </div>
+    <p class="subtitle">
+      <span class="pulse"></span>
+      Blockchain timestamp service · SHA-256 · Immutable records
+    </p>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('stamp', this)">🔒 Stamp</button>
+    <button class="tab"        onclick="switchTab('verify', this)">🔍 Verify</button>
+    <button class="tab"        onclick="switchTab('chain', this)">📦 Chain</button>
+  </div>
+
+  <!-- ═══════════════ STAMP PANEL ═══════════════ -->
+  <div class="panel active" id="panel-stamp">
+    <div class="card">
+      <div class="card-title">🔒 Stamp a Document <span class="badge">New</span></div>
+
+      <textarea id="stampContent" placeholder="Paste your document, contract, or any text content here…"></textarea>
+      <input type="text" id="stampLabel" placeholder="Label (optional) — e.g. Contract v1.0, Artwork #42" />
+
+      <div class="divider"><span>or upload a file</span></div>
+
+      <!-- FILE DROP ZONE -->
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="stampFile" accept="*/*" />
+        <div class="drop-icon">📁</div>
+        <div class="drop-text">
+          <strong>Drop any file here</strong> or click to browse<br/>
+          <span class="types">jpg · png · pdf · mp3 · mp4 · docx · zip · any format</span>
+        </div>
+      </div>
+
+      <div class="file-selected" id="fileSelectedInfo">
+        <span>📎</span>
+        <span id="fileSelectedName"></span>
+      </div>
+
+      <button class="btn btn-primary" id="stampBtn" onclick="stampDocument()">
+        ⛓ Timestamp This Document
+      </button>
+
+      <div class="hash-box" id="generatedHash"></div>
+      <div class="result"   id="stampResult"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ VERIFY PANEL ═══════════════ -->
+  <div class="panel" id="panel-verify">
+    <div class="card">
+      <div class="card-title">🔍 Verify a Document</div>
+
+      <textarea id="verifyContent" placeholder="Paste the exact same document content to verify its timestamp…"></textarea>
+
+      <div class="divider"><span>or upload the file</span></div>
+
+      <div class="drop-zone" id="dropZoneVerify">
+        <input type="file" id="verifyFile" accept="*/*" />
+        <div class="drop-icon">📁</div>
+        <div class="drop-text">
+          <strong>Drop the original file here</strong> or click to browse<br/>
+          <span class="types">Upload the exact same file that was stamped</span>
+        </div>
+      </div>
+
+      <div class="file-selected" id="fileVerifyInfo">
+        <span>📎</span>
+        <span id="fileVerifyName"></span>
+      </div>
+
+      <button class="btn btn-primary" id="verifyBtn" onclick="verifyDocument()">
+        ✅ Verify on Blockchain
+      </button>
+
+      <div class="hash-box" id="verifyHash"></div>
+      <div class="result"   id="verifyResult"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CHAIN PANEL ═══════════════ -->
+  <div class="panel" id="panel-chain">
+    <div class="card">
+      <div class="card-title">📦 Blockchain Explorer</div>
+
+      <div class="stats-row" id="statsRow" style="display:none">
+        <div class="stat-pill">
+          <div class="num" id="statBlocks">—</div>
+          <div class="lbl">Total Blocks</div>
+        </div>
+        <div class="stat-pill">
+          <div class="num" id="statDocs">—</div>
+          <div class="lbl">Documents</div>
+        </div>
+        <div class="stat-pill">
+          <div class="num" id="statValid">—</div>
+          <div class="lbl">Chain Status</div>
+        </div>
+      </div>
+
+      <button class="btn btn-ghost" onclick="viewChain()">🔗 Load Full Chain</button>
+      <pre id="chainResult"></pre>
+    </div>
+  </div>
+
+  <footer>
+    Built with <span>Node.js</span> · <span>Express</span> · <span>SHA-256</span> · <span>Custom Blockchain</span>
+  </footer>
+
+</div>
+
+<script>
+  const API = 'http://localhost:3000';
+
+  // ── TAB SWITCHING ──
+  function switchTab(name, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ── FILE DRAG & DROP ──
+  function setupDropZone(dropId, inputId, infoId, nameId) {
+    const zone  = document.getElementById(dropId);
+    const input = document.getElementById(inputId);
+    const info  = document.getElementById(infoId);
+    const name  = document.getElementById(nameId);
+
+    ['dragenter','dragover'].forEach(e =>
+      zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.add('dragover'); })
+    );
+    ['dragleave','drop'].forEach(e =>
+      zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.remove('dragover'); })
+    );
+    zone.addEventListener('drop', ev => {
+      const file = ev.dataTransfer.files[0];
+      if (file) showFileInfo(file, info, name);
+    });
+    input.addEventListener('change', () => {
+      if (input.files[0]) showFileInfo(input.files[0], info, name);
+    });
+  }
+
+  function showFileInfo(file, infoEl, nameEl) {
+    const size = file.size < 1024 ? file.size + ' B'
+               : file.size < 1048576 ? (file.size / 1024).toFixed(1) + ' KB'
+               : (file.size / 1048576).toFixed(1) + ' MB';
+    nameEl.textContent = `${file.name}  (${size})`;
+    infoEl.classList.add('show');
+  }
+
+  setupDropZone('dropZone',       'stampFile',  'fileSelectedInfo', 'fileSelectedName');
+  setupDropZone('dropZoneVerify', 'verifyFile', 'fileVerifyInfo',   'fileVerifyName');
+
+  // ── HASH HELPERS ──
+  async function hashText(text) {
+    const buf = new TextEncoder().encode(text);
+    return bufToHex(await crypto.subtle.digest('SHA-256', buf));
+  }
+
+  async function hashFile(file) {
+    const buf = await file.arrayBuffer();
+    return bufToHex(await crypto.subtle.digest('SHA-256', buf));
+  }
+
+  function bufToHex(buffer) {
+    return Array.from(new Uint8Array(buffer))
+      .map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // ── STAMP ──
+  async function stampDocument() {
+    const textVal = document.getElementById('stampContent').value.trim();
+    const label   = document.getElementById('stampLabel').value.trim();
+    const file    = document.getElementById('stampFile').files[0];
+    const hashBox = document.getElementById('generatedHash');
+    const result  = document.getElementById('stampResult');
+    const btn     = document.getElementById('stampBtn');
+
+    if (!textVal && !file) {
+      showResult(result, 'error', [{ label: 'Error', value: 'Provide text content or upload a file.', cls: 'red' }]);
+      return;
+    }
+
+    setLoading(btn, true);
+
+    try {
+      let content, hashHex;
+
+      if (file) {
+        // File: hash client-side, send hash as content to avoid uploading raw file
+        hashHex = await hashFile(file);
+        content = hashHex; // server will re-hash this; effectively double-hashed — see note
+      } else {
+        content = textVal;
+        hashHex = await hashText(content);
+      }
+
+      hashBox.innerHTML = `<b>SHA-256</b> · ${hashHex}`;
+      hashBox.classList.add('show');
+
+      const res  = await fetch(`${API}/stamp`, {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({ content, label }),
+      });
+      const data = await res.json();
+
+      const rows = [
+        { label: 'Status',         value: data.message,       cls: res.status === 201 ? 'green' : 'amber' },
+        { label: 'Document Hash',  value: data.documentHash,  cls: 'purple' },
+        { label: 'Block Index',    value: '#' + data.blockIndex },
+        { label: 'Timestamped At', value: data.timestampedAt },
+        { label: 'Block Hash',     value: data.blockHash,     cls: 'purple' },
+        ...(res.status === 201 ? [{ label: 'Chain Valid', value: data.chainValid ? '✅ Valid' : '❌ Broken', cls: data.chainValid ? 'green' : 'red' }] : []),
+      ];
+      showResult(result, res.status === 201 ? 'success' : 'warning', rows);
+    } catch {
+      showResult(result, 'error', [{ label: 'Error', value: 'Cannot connect to server. Is it running on :3000?', cls: 'red' }]);
+    } finally {
+      setLoading(btn, false, '⛓ Timestamp This Document');
+    }
+  }
+
+  // ── VERIFY ──
+  async function verifyDocument() {
+    const textVal = document.getElementById('verifyContent').value.trim();
+    const file    = document.getElementById('verifyFile').files[0];
+    const hashBox = document.getElementById('verifyHash');
+    const result  = document.getElementById('verifyResult');
+    const btn     = document.getElementById('verifyBtn');
+
+    if (!textVal && !file) {
+      showResult(result, 'error', [{ label: 'Error', value: 'Provide text or upload the original file.', cls: 'red' }]);
+      return;
+    }
+
+    setLoading(btn, true);
+
+    try {
+      let hashHex;
+
+      if (file) {
+        const fileHash = await hashFile(file);
+        // Mirror stamp logic: file hash becomes "content", then server hashes it again
+        hashHex = await hashText(fileHash);
+      } else {
+        hashHex = await hashText(textVal);
+      }
+
+      hashBox.innerHTML = `<b>SHA-256</b> · ${hashHex}`;
+      hashBox.classList.add('show');
+
+      const res  = await fetch(`${API}/verify/${hashHex}`);
+      const data = await res.json();
+
+      if (data.verified) {
+        showResult(result, 'success', [
+          { label: 'Status',         value: '✅ Document Verified!',  cls: 'green'  },
+          { label: 'Document Hash',  value: data.documentHash,        cls: 'purple' },
+          { label: 'Block Index',    value: '#' + data.blockIndex                   },
+          { label: 'Timestamped At', value: data.timestampedAt                      },
+          { label: 'Label',          value: data.label || '—'                        },
+          { label: 'Block Hash',     value: data.blockHash,           cls: 'purple' },
+        ]);
+      } else {
+        showResult(result, 'error', [{ label: 'Status', value: '❌ Not found on blockchain. Content may have changed.', cls: 'red' }]);
+      }
+    } catch {
+      showResult(result, 'error', [{ label: 'Error', value: 'Cannot connect to server. Is it running on :3000?', cls: 'red' }]);
+    } finally {
+      setLoading(btn, false, '✅ Verify on Blockchain');
+    }
+  }
+
+  // ── CHAIN VIEWER ──
+  async function viewChain() {
+    const box = document.getElementById('chainResult');
+    try {
+      const res  = await fetch(`${API}/chain`);
+      const data = await res.json();
+
+      // Stats
+      document.getElementById('statBlocks').textContent = data.length;
+      document.getElementById('statDocs').textContent   = Math.max(0, data.length - 1);
+      document.getElementById('statValid').textContent  = data.chainValid ? '✅' : '❌';
+      document.getElementById('statsRow').style.display = 'flex';
+
+      box.textContent = JSON.stringify(data, null, 2);
+      box.classList.add('show');
+    } catch {
+      box.textContent = 'Could not connect to server.';
+      box.classList.add('show');
+    }
+  }
+
+  // ── UI HELPERS ──
+  function showResult(el, type, rows) {
+    el.className = `result show ${type}`;
+    el.innerHTML = rows.map(r => `
+      <div class="row">
+        <span class="lbl">${r.label}</span>
+        <span class="val ${r.cls || ''}">${r.value}</span>
+      </div>`).join('');
+  }
+
+  function setLoading(btn, on, label = '') {
+    if (on) {
+      btn.classList.add('btn-loading');
+      btn.dataset.orig = btn.textContent;
+      btn.textContent  = 'Processing…';
+    } else {
+      btn.classList.remove('btn-loading');
+      btn.textContent = label || btn.dataset.orig;
+    }
+  }
+</script>
+</body>
+</html>
